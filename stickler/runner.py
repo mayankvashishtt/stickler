@@ -15,10 +15,13 @@ from .gen import generate
 def build_suite(seeds, depths, sizes, n_train=4, families=("chain",)):
     from .families import FAMILIES, generate_family
     from .hard import generate_hard
+    from .hardfam import HARD_FAMILIES, generate_hardfam
     tasks = []
     for fam in families:
         if fam in FAMILIES:
             tasks += [generate_family(s, fam, z) for z in sizes for s in seeds]
+        elif fam in HARD_FAMILIES:
+            tasks += [generate_hardfam(s, fam, z) for z in sizes for s in seeds]
         elif fam == "chain":
             tasks += [generate(s, d, z, n_train=n_train) for d in depths for z in sizes for s in seeds]
         else:
@@ -58,6 +61,9 @@ def task_by_id(pid):
     from .families import FAMILIES, generate_family
     if fam in FAMILIES:
         return generate_family(int(seed), fam, size)
+    from .hardfam import HARD_FAMILIES, generate_hardfam
+    if fam in HARD_FAMILIES:
+        return generate_hardfam(int(seed), fam, size)
     return generate_hard(int(seed), fam, size)
 
 
@@ -133,7 +139,16 @@ def breadth_suite():
     return [generate_family(s, f, z) for f in FAMILIES for z in ("m", "l") for s in range(4)]
 
 
-SUITES = {"breadth": breadth_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite,
+def breadth_hard_suite():
+    """Hard versions of the breadth families (stickler/hardfam.py): each hides a detail the model must
+    work out first (per-colour directions, rigid vs square-by-square, per-panel symmetry, obstacle
+    behaviour, flipped tile copies, a two-property recolouring, a two-rule combo), then apply exactly
+    on an extra-large (26-30) grid. 6 families x 8 seeds = 48."""
+    from .hardfam import HARD_FAMILIES, generate_hardfam
+    return [generate_hardfam(s, f, "xl") for f in HARD_FAMILIES for s in range(8)]
+
+
+SUITES = {"breadth": breadth_suite, "breadth_hard": breadth_hard_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite,
           "tables": tables_suite}
 
 
