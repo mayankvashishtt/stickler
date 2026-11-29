@@ -32,6 +32,9 @@ class OracleAgent(Agent):
         if getattr(self.task, "kind", None) == "table":
             from .tables import to_text as table_text
             return "```table\n" + table_text(self.task.solve(self.task.test_in)) + "\n```"
+        if getattr(self.task, "kind", None) == "sector":
+            from .sectors import answer_csv
+            return "```csv\n" + answer_csv(self.task, self.task.solve(self.task.test_in)) + "\n```"
         g = self.task.test_in
         for _ in range(self.task.steps):
             g = run_chain(self.task.chain, g)
@@ -46,6 +49,9 @@ class CopyAgent(Agent):
         if getattr(self.task, "kind", None) == "table":
             from .tables import to_text as table_text
             return "```table\n" + table_text(self.task.test_in) + "\n```"
+        if getattr(self.task, "kind", None) == "sector":
+            from .sectors import copy_reply
+            return copy_reply(self.task)
         return "```grid\n" + to_text(self.task.test_in) + "\n```"
 
 

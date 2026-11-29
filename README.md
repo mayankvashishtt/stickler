@@ -155,6 +155,37 @@ answer ran past API limits (one Fable run thought for ~311,000 tokens and was st
 because of a wrong grid. That is not a fair result, so it is not on the table; the raw runs are in
 `results/void-marathon8/`. 6 steps on 18-26 grids was solved by Fable 3 of 3 in a pilot.
 
+### Three new suites (pilot only)
+
+`--suite steps_curve|rule_lang|sectors`. Tests: `python3 -m unittest discover -s tests -t .`
+
+- **Steps curve** (`steps_curve`, 48 puzzles): the same 8 medium Life puzzles asked at k = 1, 2, 3, 5, 8
+  and 12 steps. Rule, examples and test grid are identical across k; only the step count changes. The
+  answer is the rule engine applied k times. A base puzzle is kept only if every step stays fair, no grid
+  ever repeats (no cycle to shortcut through), and each step changes at least 5% of squares vs the last
+  two grids.
+- **Rule in words** (`rule_lang`, 200 puzzles): no examples; the rule is written out, and the model applies
+  it to a 26-30 square grid. 4 families (Life, count neighbours, colour by size, gravity) x 10 puzzles, the
+  same 40 in English, Hindi, Tamil, Bengali and Marathi. All wording is in
+  `stickler/rulelang_templates.py`; [`REVIEW.md`](REVIEW.md) lists it for native-speaker review (not
+  reviewed yet).
+- **Sectors** (`sectors`, 40 puzzles): a stated rule plus 2 small worked examples, applied to a 30-60 row
+  table; the answer is a CSV column, one wrong cell fails. Finance (TDS slabs), law (limitation period),
+  health (dose by weight), logistics (train delay propagation), education (results with category pass
+  marks and grace). Each rule mixes 2-3 conditions and every puzzle draws its own numbers.
+  **These are simplified, made-up rules for a puzzle, not legal, tax or medical advice.**
+
+Pilot, GPT-6.2-Astra only (Codex CLI, high effort, tools off), small slices:
+
+| Suite | Slice | Result |
+| --- | --- | --- |
+| Steps curve | k=1 / 3 / 8, 4 puzzles each | 4/4, 3/4, **0/4** (misses at 92-94% of squares right, one at 59%) |
+| Rule in words | English / Hindi, 6 puzzles each | 4/6, 5/6 (all 3 misses are 1-4 squares off) |
+| Sectors | 2 per sector | 10/10 (every sector 2/2) |
+
+Too small to rank anything: the steps curve already shows the cliff (k=8 fails every time); a Hindi drop is
+not visible at this size; the sectors tables are too easy for Astra as they stand.
+
 ---
 
 ## Test your own model
@@ -285,6 +316,9 @@ never memorise them.
 | `stickler/episode.py` | the prompt, answer reading, scoring and the RL environment |
 | `stickler/agents.py` | the solvers: perfect solver, copy baseline, Claude CLI, any OpenAI-style API |
 | `stickler/runner.py` | runs many puzzles and writes the results |
+| `stickler/rulelang.py`, `stickler/rulelang_templates.py` | rule-in-words puzzles and their 5-language wording |
+| `stickler/sectors.py` | sector tables (finance, law, health, logistics, education) |
+| `tests/` | unit tests (`python3 -m unittest discover -s tests -t .`) |
 | `scripts/` | screenshots, comparison table, comparison runs |
 | `results/` | every run, every answer |
 | `data/stickler-74.jsonl` | the 74 leaderboard puzzles with answers, for other harnesses |

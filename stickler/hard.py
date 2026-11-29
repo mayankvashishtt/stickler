@@ -321,3 +321,57 @@ def generate_trap(seed: int, size: str = "m", n_train: int = 4, min_evidence: in
         return Task(id=f"trap-{size}/{seed}", seed=seed, depth="trap", size=size, chain=[rule],
                     train=train, test_in=grids[-1], test_out=outs[-1], effective_depth=0)
     raise RuntimeError(f"no trap task for seed {seed}")
+
+
+CURVE_KS = (1, 2, 3, 5, 8, 12)
+
+
+def _frac_diff(a, b):
+    h, w = dims(a)
+    return sum(1 for ra, rb in zip(a, b) for u, v in zip(ra, rb) if u != v) / (h * w)
+
+
+def curve_base(seed: int, size: str = "m", kmax: int = max(CURVE_KS), n_train: int = 4,
+               min_live: float = 0.08, min_change: float = 0.05):
+    """One fair Life puzzle plus its test trajectory, good for every step count up to kmax.
+
+    The same base (rule, examples, test input) is used for every k on the steps curve, so only
+    the step count changes. Kept only if, for every step 1..kmax:
+      * the grid only needs neighbour cases the examples show, and no rival rule disagrees
+        (the same fairness check as the 'many steps' layer), and
+      * it never repeats an earlier grid (no fixed point, no cycle: k=12 is not a shortcut
+        through a period), keeps at least `min_live` of squares lit, and differs from both
+        the previous grid and the one two steps back on at least `min_change` of squares
+        (so the answer is not 'same as two steps ago', the blinker shortcut).
+    Returns (task, trajectory) where trajectory[i] is the test grid after i steps.
+    """
+    for s in range(50000 + seed * 1000, 50000 + seed * 1000 + 1000):
+        try:
+            t = generate_hard(s, "life", size, n_train)
+        except RuntimeError:
+            continue
+        rule, traj, ok = t.chain[0], [t.test_in], True
+        h, w = dims(t.test_in)
+        for i in range(kmax):
+            nxt = rule.apply(traj[-1])
+            if i and not fair("life", t.train, traj[-1], nxt):
+                ok = False
+                break
+            live = sum(1 for r in nxt for v in r if v) / (h * w)
+            if nxt in traj or live < min_live or _frac_diff(nxt, traj[-1]) < min_change or \
+                    (len(traj) >= 2 and _frac_diff(nxt, traj[-2]) < min_change):
+                ok = False
+                break
+            traj.append(nxt)
+        if ok:
+            return t, traj
+    raise RuntimeError(f"no steps-curve base for seed {seed}")
+
+
+def generate_curve(seed: int, k: int, size: str = "m", base=None):
+    """The steps-curve puzzle for one seed at k steps. Ground truth = the rule engine applied k times."""
+    t, traj = base or curve_base(seed, size)
+    from copy import copy
+    t = copy(t)
+    t.id, t.seed, t.depth, t.steps, t.test_out = f"curve-k{k:02d}-{size}/{seed}", seed, f"k{k:02d}", k, traj[k]
+    return t

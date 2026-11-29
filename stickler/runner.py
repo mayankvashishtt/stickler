@@ -148,7 +148,28 @@ def breadth_hard_suite():
     return [generate_hardfam(s, f, "xl") for f in HARD_FAMILIES for s in range(8)]
 
 
-SUITES = {"breadth": breadth_suite, "breadth_hard": breadth_hard_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite,
+def steps_curve_suite(seeds=range(8), ks=None, size="m"):
+    """Steps curve: the SAME 8 medium Life puzzles asked at k = 1, 2, 3, 5, 8, 12 steps. Rule, examples
+    and test input are identical across k; only the step count changes (see hard.curve_base)."""
+    from .hard import CURVE_KS, curve_base, generate_curve
+    bases = {s: curve_base(s, size) for s in seeds}
+    return [generate_curve(s, k, size, bases[s]) for k in (ks or CURVE_KS) for s in seeds]
+
+
+def rule_lang_suite():
+    """Rule in words: the rule is stated (no examples), in 5 languages; same puzzles in each (stickler/rulelang.py)."""
+    from .rulelang import rule_lang_suite as build
+    return build()
+
+
+def sectors_suite():
+    """Sectors: a stated rule (plus 1-2 worked examples) applied exactly to a big table, 5 sectors (stickler/sectors.py)."""
+    from .sectors import sectors_suite as build
+    return build()
+
+
+SUITES = {"steps_curve": steps_curve_suite, "rule_lang": rule_lang_suite, "sectors": sectors_suite,
+          "breadth": breadth_suite, "breadth_hard": breadth_hard_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite,
           "tables": tables_suite}
 
 

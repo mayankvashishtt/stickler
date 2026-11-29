@@ -44,7 +44,8 @@ def main(argv=None):
     b.add_argument("--model", required=True)
     b.add_argument("--workers", type=int, default=4)
     b.add_argument("--out", help="default results/<model>")
-    b.add_argument("--suite", default="main", help="main (the 74), steps (rule applied 3 times), fix (correct a near miss), marathon (large busy grids, rule applied 6 times), trap, tables (same test on tables of numbers), hardboard, breadth, breadth_hard")
+    b.add_argument("--filter", help="only puzzles whose id matches this regex, e.g. '^curve-k0[138]-m/[0-3]$'")
+    b.add_argument("--suite", default="main", help="main (the 74), steps_curve (same puzzles at k=1,2,3,5,8,12 steps), rule_lang (rule given in words, 5 languages), sectors (stated rules on finance/law/health/logistics/education tables), steps (rule applied 3 times), fix (correct a near miss), marathon (large busy grids, rule applied 6 times), trap, tables (same test on tables of numbers), hardboard, breadth, breadth_hard")
     e = sub.add_parser("export", help="write the 74 puzzles as JSONL (prompt + answer) for any harness")
     e.add_argument("--out", default="data/stickler-74.jsonl")
     sc = sub.add_parser("score", help="score a predictions JSONL ({id, reply} or {id, grid}) against the 74")
@@ -55,6 +56,9 @@ def main(argv=None):
         suffix = "" if a.suite == "main" else "-" + a.suite
         out = a.out or "results/" + a.model.replace("/", "_").replace(":", "_") + suffix
         tasks = bench_suite() if a.suite == "main" else SUITES[a.suite]()
+        if a.filter:
+            import re
+            tasks = [t for t in tasks if re.search(a.filter, t.id)]
         recs = run_suite(a.agent, tasks, 1, a.model, a.workers, out)
         print(f"\n{a.model}: solved {sum(r['solved'] for r in recs)}/{len(recs)}  -> {out}/results.jsonl")
         return

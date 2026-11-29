@@ -26,6 +26,12 @@ def prompt(task: Task) -> str:
     if getattr(task, "kind", None) == "table":
         from . import tables
         return tables.prompt(task)
+    if getattr(task, "kind", None) == "rulelang":
+        from . import rulelang
+        return rulelang.prompt(task)
+    if getattr(task, "kind", None) == "sector":
+        from . import sectors
+        return sectors.prompt(task)
     parts = [INSTRUCTIONS, ""]
     for i, (x, y) in enumerate(task.train, 1):
         hx, wx = dims(x)
@@ -65,6 +71,9 @@ def grade(task: Task, reply: str) -> dict:
     if getattr(task, "kind", None) == "table":
         from . import tables
         return tables.grade(task, reply)
+    if getattr(task, "kind", None) == "sector":
+        from . import sectors
+        return sectors.grade(task, reply)
     g, err = parse_answer(reply)
     if g is None:
         return {"solved": False, "cell_acc": 0.0, "error": err, "pred": None}
@@ -98,8 +107,11 @@ class GridEnv:
         if res["solved"]:
             obs = "Correct."
         elif res["pred"] is None:
-            block = "table" if getattr(self.task, "kind", None) == "table" else "grid"
+            block = {"table": "table", "sector": "csv"}.get(getattr(self.task, "kind", None), "grid")
             obs = f"Could not read your {block}: {res['error']}. Reply again with a ```{block} block."
+        elif getattr(self.task, "kind", None) == "sector":
+            n = len(self.task.test_out)
+            obs = f"Wrong: {round((1 - res['cell_acc']) * n)} of {n} rows differ. Try again."
         elif res["error"]:
             obs = f"Wrong: {res['error']}. Try again."
         else:
