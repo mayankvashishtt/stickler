@@ -24,7 +24,8 @@ CARDS = [
 def main():
     out = {"cards": []}
     for suite, title, what, groups in CARDS:
-        card = {"suite": suite, "title": title, "what": what, "groups": [g for _, g in groups], "models": {}}
+        card = {"suite": suite, "title": title, "what": what, "groups": [g for _, g in groups], "models": {},
+                "total": {"rule_lang": 40, "sectors": 8, "steps_curve": 8}[suite]}
         for d in sorted(glob.glob(os.path.join(ROOT, "results", f"*-{suite}"))):    # exact: sectors != sectors_chain
             tag = re.sub(rf"-{suite}$", "", os.path.basename(d))
             f = os.path.join(d, "results.jsonl")
