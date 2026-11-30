@@ -112,6 +112,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .layer p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .layer .lrow{grid-template-columns:120px minmax(0,1fr) 56px;padding:7px 0}
 .layer .lrow span{white-space:nowrap;font-size:15px}
+.flinks{display:flex;gap:18px;flex-wrap:wrap}
+.bdtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.bdtabs button{font:600 14px inherit;font-family:inherit;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bdtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -147,6 +151,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <h2>Harder levels</h2>
     <p class="sub">Five extra tests on top of the main 74. Same models, still no tools.</p>
     <div class="layers" id="layers"></div>
+  </section>
+
+  <section id="breakdown" hidden>
+    <h2>Language and sector benchmarks</h2>
+    <p class="sub">Pick a benchmark. Every model, same tasks, exact match only. Striped rows are still running.</p>
+    <div class="bdtabs" id="bdtabs"></div>
+    <div class="layers" id="bd"></div>
   </section>
 
   <section id="how">
@@ -240,7 +251,7 @@ stickler score my_predictions.jsonl</div>
   </section>
 </div>
 
-<footer><div class="wrap"><span>Stickler · made by Mayank Vashisht</span><a href="https://github.com/mayankvashishtt/stickler">github.com/mayankvashishtt/stickler</a></div></footer>
+<footer><div class="wrap"><span>Stickler · made by Mayank Vashisht</span><span class="flinks"><a href="https://www.linkedin.com/in/mayankvashishtt" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/mayankvashishtt" target="_blank" rel="noopener">X</a><a href="https://github.com/mayankvashishtt/stickler">GitHub</a></span></div></footer>
 
 <script>
 let MODELS = ["Fable 5.2", "Opus 5.5", "GPT-6.2-Astra", "GPT-6.2-Sol", "Sonnet 5.5", "Haiku 5.5"];  // shown only if puzzles.json has results for them
@@ -314,6 +325,27 @@ fetch("layers.json").then((r) => r.ok ? r.json() : null).then((L) => {
   }).join("");
   $("#levels").hidden = false;
   setTimeout(() => document.querySelectorAll("#layers .bar i").forEach((i) => i.style.width = i.dataset.w + "%"), 80);
+}).catch(() => {});
+fetch("breakdown.json").then((r) => r.ok ? r.json() : null).then((B) => {
+  if (!B || !B.cards) return;
+  const ALL = ["GPT-6.2-Astra", "Fable 5.2", "Opus 5.5", "GPT-6.2-Sol", "Sonnet 5.5", "Haiku 5.5"];
+  let cur = 0;
+  const draw = () => {
+    $("#bdtabs").innerHTML = B.cards.map((c, i) => `<button class="${i === cur ? "on" : ""}" data-i="${i}">${c.title}</button>`).join("");
+    $("#bdtabs").querySelectorAll("button").forEach((b) => b.onclick = () => { cur = +b.dataset.i; draw(); });
+    const c = B.cards[cur];
+    $("#bd").innerHTML = c.groups.map((g) => {
+      const rows = ALL.map((m) => [m, (c.models[m] || {})[g]]);
+      rows.sort((a, b) => (b[1] ? b[1].solved / b[1].n : -1) - (a[1] ? a[1].solved / a[1].n : -1));
+      return `<div class="layer"><span class="k">${c.title}</span><h3>${g}</h3><p>${c.what}</p>` +
+        rows.map(([m, v], i) => v
+          ? `<div class="lrow${i ? "" : " top"}"><span>${m}</span><div class="bar"><i data-w="${100 * v.solved / v.n}"></i></div><b>${v.solved}/${v.n}</b></div>`
+          : `<div class="lrow add"><span>${m}</span><div class="bar"></div><b>–</b></div>`).join("") + "</div>";
+    }).join("");
+    setTimeout(() => document.querySelectorAll("#bd .bar i").forEach((i) => i.style.width = i.dataset.w + "%"), 80);
+  };
+  draw();
+  $("#breakdown").hidden = false;
 }).catch(() => {});
 </script>
 </body>

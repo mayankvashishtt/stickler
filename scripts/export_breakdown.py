@@ -12,7 +12,7 @@ NAMES = {"gpt-astra": "GPT-6.2-Astra", "fable": "Fable 5.2", "claude": "Opus 5.5
          "sonnet": "Sonnet 5.5", "haiku": "Haiku 5.5"}
 CARDS = [
     ("rule_lang", "By language", "The same 40 puzzles. The rule is written out in words, only the language changes.",
-     [("en", "English"), ("hi", "Hindi"), ("ta", "Tamil"), ("bn", "Bengali"), ("mr", "Marathi")]),
+     [("en", "English"), ("hi", "Hindi")]),
     ("sectors", "By sector", "Work out a hidden real-style rule from 5 example tables, then apply it to a 150-300 row table. One wrong cell fails.",
      [("finance", "Finance"), ("law", "Law"), ("health", "Health"), ("logistics", "Logistics"), ("education", "Education")]),
     ("steps_curve", "By number of steps", "The same puzzle, asked after 1, 2, 3, 5, 8 or 12 steps of the rule.",
