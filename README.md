@@ -155,36 +155,57 @@ answer ran past API limits (one Fable run thought for ~311,000 tokens and was st
 because of a wrong grid. That is not a fair result, so it is not on the table; the raw runs are in
 `results/void-marathon8/`. 6 steps on 18-26 grids was solved by Fable 3 of 3 in a pilot.
 
-### Three new suites (pilot only)
+### Three new suites (hard versions)
 
 `--suite steps_curve|rule_lang|sectors`. Tests: `python3 -m unittest discover -s tests -t .`
 
-- **Steps curve** (`steps_curve`, 48 puzzles): the same 8 medium Life puzzles asked at k = 1, 2, 3, 5, 8
-  and 12 steps. Rule, examples and test grid are identical across k; only the step count changes. The
-  answer is the rule engine applied k times. A base puzzle is kept only if every step stays fair, no grid
-  ever repeats (no cycle to shortcut through), and each step changes at least 5% of squares vs the last
-  two grids.
-- **Rule in words** (`rule_lang`, 200 puzzles): no examples; the rule is written out, and the model applies
-  it to a 26-30 square grid. 4 families (Life, count neighbours, colour by size, gravity) x 10 puzzles, the
-  same 40 in English, Hindi, Tamil, Bengali and Marathi. All wording is in
-  `stickler/rulelang_templates.py`; [`REVIEW.md`](REVIEW.md) lists it for native-speaker review (not
-  reviewed yet).
-- **Sectors** (`sectors`, 40 puzzles): a stated rule plus 2 small worked examples, applied to a 30-60 row
-  table; the answer is a CSV column, one wrong cell fails. Finance (TDS slabs), law (limitation period),
-  health (dose by weight), logistics (train delay propagation), education (results with category pass
-  marks and grace). Each rule mixes 2-3 conditions and every puzzle draws its own numbers.
+- **Steps curve** (`steps_curve`, 48 puzzles): 8 Hard-board puzzles (a Life-like rule on a hidden
+  neighbourhood: 4 sides, diagonals only, knight moves, 2 along a row or column) on 30-34 square grids, asked
+  at k = 1, 2, 3, 5, 8 and 12 steps. Rule, examples and test grid are identical across k; only the step
+  count changes. The answer is the rule engine applied k times. A puzzle is kept only if every step stays
+  fair, no grid ever repeats (no cycle to shortcut through), and each step changes at least 5% of squares
+  vs the last two grids.
+- **Rule in words** (`rule_lang`, 200 puzzles): no examples; the rule is written out in full, and the model
+  applies it to a 35-45 square grid. 4 kinds x 10 puzzles: a Life-like rule on a neighbourhood described in
+  words (knight moves, diagonals only, ...), and three 2-rule chains (Life then count neighbours; slide then
+  recolour by size; slide then count neighbours). The same 40 in English, Hindi, Tamil, Bengali and Marathi,
+  numbers always as digits. All wording is in `stickler/rulelang_templates.py`; [`REVIEW.md`](REVIEW.md)
+  lists it for native-speaker review (not reviewed yet, so only English and Hindi have been run).
+- **Sectors** (`sectors`, 40 puzzles): a stated rule plus 2 worked examples, applied to a big table
+  (250-400 rows, shuffled: the model must first put them in the rule's order) joined with a side table; the
+  answer is one or more CSV columns, one wrong cell fails. Every rule carries state from
+  row to row and has 4-5 conditions with "unless" exceptions that hit only a few rows:
+  finance (TDS from a rate card with decimal rates, rolling 45-90 day window limits with catch-up, Indian
+  financial year reset on 1 April, reimbursements, no-PAN and lower-deduction rates, year-to-date TDS), law
+  (limitation periods in days from an event log: acknowledgments, part payments, court stays, deadlines that
+  fall on a Sunday or court holiday move, days left), health (dose log joined with a patient table
+  and a drug card: dose by weight and age, cap, kidney cut, minimum gap unless STAT, daily maximum), logistics
+  (trains sharing rakes from a roster: delay carried stop to stop and train to train), education (admissions
+  down a merit list: age limit on a cut-off date with relaxations, category pass marks with grace, PwD, open
+  and category seats that fill up). Every puzzle draws its own numbers.
   **These are simplified, made-up rules for a puzzle, not legal, tax or medical advice.**
 
-Pilot, GPT-6.2-Astra only (Codex CLI, high effort, tools off), small slices:
+GPT-6.2-Astra (Codex CLI, high effort, tools off):
 
-| Suite | Slice | Result |
-| --- | --- | --- |
-| Steps curve | k=1 / 3 / 8, 4 puzzles each | 4/4, 3/4, **0/4** (misses at 92-94% of squares right, one at 59%) |
-| Rule in words | English / Hindi, 6 puzzles each | 4/6, 5/6 (all 3 misses are 1-4 squares off) |
-| Sectors | 2 per sector | 10/10 (every sector 2/2) |
+| Suite | Slice | Solved | Notes |
+| --- | --- | --- | --- |
+| Steps curve | k=1 / 3 / 8, 4 puzzles each | 1/4, 0/4, 0/4 | k=1 misses are 1-3 squares off (plus one timeout); k=3 is 87-98% right; 3 of 4 k=8 runs hit the 15-minute limit (counted as fails, same rule as the Hard board) |
+| Rule in words | **English, all 40** | **17/40 (43%)**, mean 99.6% of squares right | Life on a stated neighbourhood 4/10, Life then count 1/10, slide then size 9/10, slide then count 3/10 |
+| Rule in words | **Hindi, all 40** | **11/40 (28%)**, mean 99.3% of squares right | 2/10, 1/10, 7/10, 1/10. Same puzzles: 8 solved only in English, 2 only in Hindi |
+| Sectors | 2 per sector | 10/10 | every sector 2/2, even shuffled 250-400 row tables (see below) |
 
-Too small to rank anything: the steps curve already shows the cliff (k=8 fails every time); a Hindi drop is
-not visible at this size; the sectors tables are too easy for Astra as they stand.
+**Hindi costs about 15 points.** Same 40 grids, same rules, only the words change: 17 vs 11. Of the puzzles
+where the two languages disagree, 8 go to English and 2 to Hindi (a sign test gives p of about 0.11 on 10
+pairs, so it is a lead, not proof). Misses are near misses in both (median 5 wrong squares in English, 7 in
+Hindi), so the model understands the Hindi rule and slips more while applying it. The Hindi wording has not
+been checked by a native speaker yet.
+
+**Sectors does not separate Astra yet.** Five versions were tried on the same 2-per-sector slice, each 10/10:
+30-60 rows; 80-150 rows with state carried across rows; 100-150 rows with side tables, Indian FY reset and
+"unless" exceptions; 250-400 rows with extra running-total columns; the same SHUFFLED (the model must sort
+by date / time / merit with tie-breaks first) with rolling 45-90 day windows and Sunday/holiday deadline
+moves. Astra used 1,000-10,000 reasoning tokens and no tools (checked in a raw Codex event log). Stated-rule
+tables, even long and stateful, are within its exact-execution ability; the grids are not.
 
 ---
 

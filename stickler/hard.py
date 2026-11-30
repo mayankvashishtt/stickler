@@ -331,14 +331,16 @@ def _frac_diff(a, b):
     return sum(1 for ra, rb in zip(a, b) for u, v in zip(ra, rb) if u != v) / (h * w)
 
 
-def curve_base(seed: int, size: str = "m", kmax: int = max(CURVE_KS), n_train: int = 4,
-               min_live: float = 0.08, min_change: float = 0.05):
-    """One fair Life puzzle plus its test trajectory, good for every step count up to kmax.
+def curve_base(seed: int, size: str = "xxl", kmax: int = max(CURVE_KS), n_train: int = 4,
+               min_live: float = 0.08, min_change: float = 0.05, family: str = "hood"):
+    """One fair puzzle plus its test trajectory, good for every step count up to kmax.
 
-    The same base (rule, examples, test input) is used for every k on the steps curve, so only
-    the step count changes. Kept only if, for every step 1..kmax:
+    Default: a Hard-board rule (Life-like, on a hidden neighbourhood: 4 sides, diagonals only, knight
+    moves, 2 along a row or column) on a 30-34 square grid. The same base (rule, examples, test input)
+    is used for every k on the steps curve, so only the step count changes. Kept only if, for every
+    step 1..kmax:
       * the grid only needs neighbour cases the examples show, and no rival rule disagrees
-        (the same fairness check as the 'many steps' layer), and
+        (the same fairness check as the Hard board and the 'many steps' layer), and
       * it never repeats an earlier grid (no fixed point, no cycle: k=12 is not a shortcut
         through a period), keeps at least `min_live` of squares lit, and differs from both
         the previous grid and the one two steps back on at least `min_change` of squares
@@ -347,14 +349,15 @@ def curve_base(seed: int, size: str = "m", kmax: int = max(CURVE_KS), n_train: i
     """
     for s in range(50000 + seed * 1000, 50000 + seed * 1000 + 1000):
         try:
-            t = generate_hard(s, "life", size, n_train)
+            t = generate_hard(s, family, size, n_train)
         except RuntimeError:
             continue
         rule, traj, ok = t.chain[0], [t.test_in], True
+        key = f"hood:{dict(rule.params)['hood']}" if family == "hood" else family
         h, w = dims(t.test_in)
         for i in range(kmax):
             nxt = rule.apply(traj[-1])
-            if i and not fair("life", t.train, traj[-1], nxt):
+            if i and not fair(key, t.train, traj[-1], nxt):
                 ok = False
                 break
             live = sum(1 for r in nxt for v in r if v) / (h * w)
@@ -368,7 +371,7 @@ def curve_base(seed: int, size: str = "m", kmax: int = max(CURVE_KS), n_train: i
     raise RuntimeError(f"no steps-curve base for seed {seed}")
 
 
-def generate_curve(seed: int, k: int, size: str = "m", base=None):
+def generate_curve(seed: int, k: int, size: str = "xxl", base=None):
     """The steps-curve puzzle for one seed at k steps. Ground truth = the rule engine applied k times."""
     t, traj = base or curve_base(seed, size)
     from copy import copy

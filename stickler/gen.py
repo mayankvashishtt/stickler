@@ -18,7 +18,7 @@ from typing import List, Optional, Tuple
 from .grid import Grid, Invalid, blank, colors, make
 from .prims import FINAL_ONLY, FUNCS, GROWS, SCENE, Prim, all_prims, run_chain
 
-SIZES = {"s": (6, 10), "m": (11, 16), "l": (18, 26), "xl": (26, 30)}
+SIZES = {"s": (6, 10), "m": (11, 16), "l": (18, 26), "xl": (26, 30), "xxl": (30, 34), "giant": (35, 45)}
 
 
 @dataclass

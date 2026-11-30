@@ -38,15 +38,20 @@ class StepsCurve(unittest.TestCase):
             self.assertEqual(t.test_out, apply_k(t.chain[0], t.test_in, t.steps), t.id)
 
     def test_truth_independent_life(self):
-        # a separate Life implementation, written from the rule's parameters only
-        def step(g, born, stay, c):
+        # a separate implementation, written from the rule's parameters and the README's neighbourhoods
+        hoods = {"n4": [(-1, 0), (1, 0), (0, -1), (0, 1)],
+                 "diag": [(-1, -1), (-1, 1), (1, -1), (1, 1)],
+                 "knight": [(a, b) for a in (-2, -1, 1, 2) for b in (-2, -1, 1, 2) if abs(a) != abs(b)],
+                 "hline": [(0, -2), (0, -1), (0, 1), (0, 2)],
+                 "vline": [(-2, 0), (-1, 0), (1, 0), (2, 0)]}
+
+        def step(g, born, stay, c, offs):
             h, w = len(g), len(g[0])
             out = []
             for y in range(h):
                 row = []
                 for x in range(w):
-                    n = sum(1 for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dy or dx)
-                            and 0 <= y + dy < h and 0 <= x + dx < w and g[y + dy][x + dx])
+                    n = sum(1 for dy, dx in offs if 0 <= y + dy < h and 0 <= x + dx < w and g[y + dy][x + dx])
                     row.append(c if (n in stay if g[y][x] else n in born) else 0)
                 out.append(tuple(row))
             return tuple(out)
@@ -54,8 +59,12 @@ class StepsCurve(unittest.TestCase):
             p = dict(t.chain[0].params)
             g = t.test_in
             for _ in range(t.steps):
-                g = step(g, set(p["born"]), set(p["stay"]), p["c"])
+                g = step(g, set(p["born"]), set(p["stay"]), p["c"], hoods[p["hood"]])
             self.assertEqual(g, t.test_out, t.id)
+
+    def test_big_grids(self):
+        for t in self.tasks:
+            self.assertGreaterEqual(min(len(t.test_in), len(t.test_in[0])), 30, t.id)
 
     def test_oracle_solves_copy_fails(self):
         for t in self.tasks:
@@ -70,8 +79,9 @@ class StepsCurve(unittest.TestCase):
         for s in range(8):
             t, traj = curve_base(s)
             self.assertEqual(len(set(traj)), len(traj), f"seed {s} repeats a grid")
+            key = "hood:" + dict(t.chain[0].params)["hood"]
             for i in range(1, len(traj) - 1):
-                self.assertTrue(fair("life", t.train, traj[i], traj[i + 1]), (s, i))
+                self.assertTrue(fair(key, t.train, traj[i], traj[i + 1]), (s, i))
 
     def test_prompt_mentions_k(self):
         t = generate_curve(0, 8)

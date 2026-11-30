@@ -148,9 +148,10 @@ def breadth_hard_suite():
     return [generate_hardfam(s, f, "xl") for f in HARD_FAMILIES for s in range(8)]
 
 
-def steps_curve_suite(seeds=range(8), ks=None, size="m"):
-    """Steps curve: the SAME 8 medium Life puzzles asked at k = 1, 2, 3, 5, 8, 12 steps. Rule, examples
-    and test input are identical across k; only the step count changes (see hard.curve_base)."""
+def steps_curve_suite(seeds=range(8), ks=None, size="xxl"):
+    """Steps curve: the SAME 8 Hard-board puzzles (Life-like rule on a hidden neighbourhood, 30-34 square
+    grids) asked at k = 1, 2, 3, 5, 8, 12 steps. Rule, examples and test input are identical across k;
+    only the step count changes (see hard.curve_base)."""
     from .hard import CURVE_KS, curve_base, generate_curve
     bases = {s: curve_base(s, size) for s in seeds}
     return [generate_curve(s, k, size, bases[s]) for k in (ks or CURVE_KS) for s in seeds]
