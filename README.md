@@ -165,12 +165,15 @@ because of a wrong grid. That is not a fair result, so it is not on the table; t
   count changes. The answer is the rule engine applied k times. A puzzle is kept only if every step stays
   fair, no grid ever repeats (no cycle to shortcut through), and each step changes at least 5% of squares
   vs the last two grids.
-- **Rule in words** (`rule_lang`, 200 puzzles): no examples; the rule is written out in full, and the model
-  applies it to a 35-45 square grid. 4 kinds x 10 puzzles: a Life-like rule on a neighbourhood described in
-  words (knight moves, diagonals only, ...), and three 2-rule chains (Life then count neighbours; slide then
-  recolour by size; slide then count neighbours). The same 40 in English, Hindi, Tamil, Bengali and Marathi,
-  numbers always as digits. All wording is in `stickler/rulelang_templates.py`; [`REVIEW.md`](REVIEW.md)
-  lists it for native-speaker review (not reviewed yet, so only English and Hindi have been run).
+- **Rule in words** (`rule_lang` v2, 80 puzzles): no examples; the rule is written out in full and applied to a
+  35-45 square grid for 3 rounds. 4 kinds x 10: a Life-like rule on a neighbourhood described in words
+  (knight moves, diagonals only, ...) applied 3 times; the same with separate lists for even and odd squares
+  (row + column parity); a two-colour version where a new square takes its neighbours' majority colour (ties
+  stated); and slide, then a stated-neighbourhood Life rule, then count neighbours. Each round must change at
+  least 8% of the grid, no grid repeats, and each clause (parity split, tie rule, the slide) changes the
+  answer. The same 40 in English and Hindi, numbers as digits. Wording in `stickler/rulelang_templates.py`;
+  [`REVIEW.md`](REVIEW.md) lists it for native-speaker review. v1 (1-2 steps, Fable 33/40) was retired; its
+  results are in `results/_old_rule_lang/`.
 - **Sectors** (`sectors`, 40 puzzles): a stated rule plus 2 worked examples, applied to a big table
   (250-400 rows, shuffled: the model must first put them in the rule's order) joined with a side table; the
   answer is one or more CSV columns, one wrong cell fails. Every rule carries state from
