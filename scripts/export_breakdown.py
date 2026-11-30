@@ -14,7 +14,7 @@ CARDS = [
     ("rule_lang", "By language", "The same 40 puzzles. The rule is written out in words, only the language changes.",
      [("en", "English"), ("hi", "Hindi")]),
     ("sectors", "By sector", "Work out a hidden real-style rule from 5 example tables, then apply it to a 150-300 row table. One wrong cell fails.",
-     [("finance", "Finance"), ("law", "Law"), ("education", "Education")]),  # health, logistics: being hardened
+     [("finance", "Finance"), ("law", "Law"), ("health", "Health"), ("logistics", "Logistics"), ("education", "Education")]),
     ("steps_curve", "By number of steps", "The same puzzle, asked after 1, 2, 3, 5, 8 or 12 steps of the rule.",
      [("k01", "1 step"), ("k02", "2 steps"), ("k03", "3 steps"), ("k05", "5 steps"), ("k08", "8 steps"),
       ("k12", "12 steps")]),
