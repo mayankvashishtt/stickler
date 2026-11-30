@@ -14,8 +14,8 @@ Word used for a grid cell: hi खाना.
 
 Pieces: `life` (a Life-like rule on the neighbourhood named by `hoods`), `parity` (the same, but even and
 odd squares have their own lists), `duel` (two colours; a new square takes the colour most of its
-neighbours have), `count`, `gravity` (+ `wall`). `repeat` applies one rule 3 times; `chain` joins three
-rules as step 1, 2 and 3.
+neighbours have). `repeat` applies one rule 3 times; `chain` joins three rules as step 1, 2 and 3 (used for
+rule A, rule B, rule A).
 """
 
 LANGS = {"en": "English", "hi": "Hindi"}
@@ -83,18 +83,6 @@ T = {
                       "to the side",
             "hline": "the 2 squares to its left and the 2 squares to its right, in the same row",
             "vline": "the 2 squares above it and the 2 squares below it, in the same column"},
-        "count": (
-            "Coloured squares (not 0) do not change. For every empty square (0), count how many of its 4 side "
-            "neighbours (up, down, left, right) are coloured in the input grid; squares outside the grid count "
-            "as empty. Squares that touch only by a corner are not counted. Then give the empty square a colour "
-            "from this table (count → colour): {table}."),
-        "gravity": (
-            "Every coloured square slides {dir} as far as it can: it stops at the edge of the grid, or when it "
-            "hits a square that has already stopped.{wall} Sliding squares keep their order {line}, and the "
-            "squares they leave become empty (0)."),
-        "wall": " Squares of colour {f} never move and block the sliding squares.",
-        "dirs": {"down": "down", "up": "up", "left": "left", "right": "right"},
-        "lines": {"col": "within their column", "row": "within their row"},
     },
     # ------------------------------------------------------------------ Hindi
     "hi": {
@@ -158,17 +146,5 @@ T = {
                       "फिर बगल में 1 खाना",
             "hline": "उसी पंक्ति में उसके बाईं ओर के 2 खाने और दाईं ओर के 2 खाने",
             "vline": "उसी स्तंभ में उसके ऊपर के 2 खाने और नीचे के 2 खाने"},
-        "count": (
-            "रंगीन खाने (जो 0 नहीं हैं) नहीं बदलते। हर खाली खाने (0) के लिए, इनपुट ग्रिड में गिनिए कि उसके 4 "
-            "बगल वाले पड़ोसियों (ऊपर, नीचे, बाएँ, दाएँ) में से कितने रंगीन हैं; ग्रिड के बाहर के खाने खाली "
-            "माने जाते हैं। सिर्फ़ कोने से छूने वाले खाने नहीं गिने जाते। फिर उस खाली खाने को इस तालिका से "
-            "रंग दीजिए (गिनती → रंग): {table}।"),
-        "gravity": (
-            "हर रंगीन खाना जितना हो सके {dir} खिसकता है: वह ग्रिड के किनारे पर, या किसी ऐसे खाने से टकराकर "
-            "रुकता है जो पहले ही रुक चुका है।{wall} खिसकने वाले खाने {line} अपना क्रम बनाए रखते हैं, और जिन "
-            "खानों को वे छोड़ते हैं वे खाली (0) हो जाते हैं।"),
-        "wall": " रंग {f} वाले खाने कभी नहीं हिलते और खिसकते खानों को रोक देते हैं।",
-        "dirs": {"down": "नीचे की ओर", "up": "ऊपर की ओर", "left": "बाईं ओर", "right": "दाईं ओर"},
-        "lines": {"col": "अपने स्तंभ (कॉलम) में", "row": "अपनी पंक्ति में"},
     },
 }

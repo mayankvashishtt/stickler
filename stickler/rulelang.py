@@ -10,14 +10,15 @@ the grid and the answer are identical across languages, so any drop is about rea
                  have their own birth and keep lists; applied 3 times
     duel3        two colours: a Life-like rule where a newborn square takes the colour most of its neighbours
                  have (ties go to the first colour), survivors keep theirs; applied 3 times
-    slide_life_count  3 different rules in a row: slide one way, then a Life-like rule on a stated
-                 neighbourhood, then colour every empty square by how many of its 4 side neighbours are filled
+    alt3         two Life-like rules that take turns: rule A, then rule B, then rule A again. A and B have
+                 different neighbourhoods, lists and birth colours (survivors keep their colour, so the grid
+                 ends up two-coloured, but counts ignore colour)
 
 v1 (40 puzzles of 1-2 steps: hood life, life→count, hood→count, slide→count) is in git history. Fable 5.2
 solved 33/40 of it in English, so it no longer separated models.
 
 Every puzzle is kept only if each of its 3 rounds changes at least 8% of the squares, no grid repeats, and
-every clause of the rule is exercised (e.g. the even/odd split and the tie rule change the answer).
+every clause of the rule is exercised (the even/odd split, the tie rule and rule B all change the answer).
 The answer is computed by `Stated` below; tests/test_rule_lang.py re-derives it from the English text alone.
 """
 from __future__ import annotations
@@ -27,13 +28,12 @@ from copy import copy
 from dataclasses import dataclass
 from typing import Tuple
 
-from .families import gravity_rule
 from .gen import SIZES, Task
 from .grid import Grid, dims, make, to_text
-from .hard import HOODS, N4, N8, _n
+from .hard import HOODS, N8, _n
 from .rulelang_templates import LANGS, T
 
-FAMILIES = ("hood3", "parity3", "duel3", "slide_life_count")
+FAMILIES = ("hood3", "parity3", "duel3", "alt3")
 SEEDS = range(10)
 SIZE = "giant"
 ROUNDS = 3
@@ -49,7 +49,6 @@ class Stated:
     kind "parity": as life, but (born, stay) are chosen by the parity of row + column: params born=(even, odd),
                    stay=(even, odd).
     kind "duel":   as life, but a newborn takes colour a or b, whichever more neighbours have (tie -> a).
-    kind "count":  empty squares coloured by number of coloured side neighbours via table `map`.
     """
     kind: str
     params: Tuple
@@ -62,13 +61,6 @@ class Stated:
         p = dict(self.params)
         h, w = dims(g)
         out = [list(r) for r in g]
-        if self.kind == "count":
-            cmap = dict(p["map"])
-            for y in range(h):
-                for x in range(w):
-                    if not g[y][x]:
-                        out[y][x] = cmap[_n(g, y, x, N4)]
-            return make(out)
         offs = ALL_HOODS[p["hood"]]
         for y in range(h):
             for x in range(w):
@@ -93,8 +85,6 @@ class Stated:
 
     def describe(self) -> str:
         p = dict(self.params)
-        if self.kind == "count":
-            return "colour empty squares by filled side neighbours: " + _table(dict(p["map"]).items())
         return f"{self.kind} rule on {p['hood']}: " + ", ".join(f"{k}={v}" for k, v in self.params if k != "hood")
 
     def __str__(self):
@@ -102,15 +92,8 @@ class Stated:
 
 
 # ---- generation ----------------------------------------------------------------------
-def _rand(rng, h, w, dens, cols, wall=None, wall_dens=0.0):
-    g = []
-    for _ in range(h):
-        row = []
-        for _ in range(w):
-            u = rng.random()
-            row.append(wall if wall and u < wall_dens else (rng.choice(cols) if u < wall_dens + dens else 0))
-        g.append(row)
-    return make(g)
+def _rand(rng, h, w, dens, cols):
+    return make([[rng.choice(cols) if rng.random() < dens else 0 for _ in range(w)] for _ in range(h)])
 
 
 def _live(g):
@@ -134,11 +117,6 @@ def _lists(rng, top):
     born = tuple(sorted(rng.sample(range(1, top + 1), rng.randint(1, 2))))
     stay = tuple(sorted(rng.sample(range(0, top + 1), rng.randint(2, 3))))
     return born, stay
-
-
-def _counts(g, offs):
-    h, w = dims(g)
-    return {_n(g, y, x, offs) for y in range(h) for x in range(w) if not g[y][x]}
 
 
 def _ok_seq(seq, life_steps):
@@ -178,28 +156,20 @@ def base_task(family: str, seed: int, size: str = SIZE, tries: int = 4000):
             rule = Stated("duel", (("hood", hood), ("born", born), ("stay", stay), ("a", a), ("b", b)))
             chain = [rule] * ROUNDS
             g = _rand(rng, h, w, rng.uniform(0.25, 0.45), [a, b])
-        else:                                 # slide_life_count
-            cols = rng.sample(range(1, 10), rng.randint(2, 3))
-            wall = rng.choice([None, rng.choice([x for x in range(1, 10) if x not in cols])])
-            fall = gravity_rule(rng.choice(["down", "up", "left", "right"]), wall)
-            c = rng.choice([x for x in range(1, 10) if x not in cols and x != wall])
-            born, stay = _lists(rng, top)
-            life = Stated("life", (("hood", hood), ("born", born), ("stay", stay), ("c", c)))
-            used = set(cols) | {wall, c}
-            cmap = rng.sample([x for x in range(1, 10) if x not in used], 4)
-            count = Stated("count", (("map", ((0, 0),) + tuple((k, cmap[k - 1]) for k in range(1, 5))),))
-            chain = [fall, life, count]
-            g = _rand(rng, h, w, rng.uniform(0.25, 0.4), cols, wall, 0.05 if wall else 0.0)
+        else:                                 # alt3: A, B, A
+            hood2 = rng.choice([x for x in sorted(ALL_HOODS) if x != hood])
+            c2 = rng.choice([x for x in range(1, 10) if x != c])
+            (b1, s1), (b2, s2) = _lists(rng, top), _lists(rng, len(ALL_HOODS[hood2]))
+            ra = Stated("life", (("hood", hood), ("born", b1), ("stay", s1), ("c", c)))
+            rb = Stated("life", (("hood", hood2), ("born", b2), ("stay", s2), ("c", c2)))
+            chain = [ra, rb, ra]
+            g = _rand(rng, h, w, rng.uniform(0.25, 0.45), [c])
         seq = _run(chain, g)
         out = seq[-1]
-        if family == "slide_life_count":
-            if not _ok_seq(seq, [2]) or len(_counts(seq[2], N4) - {0}) < 4:
-                continue                      # every row of the count table is used
-            if _run(chain[1:], g)[-1] == out:
-                continue                      # the slide matters
-        else:
-            if not _ok_seq(seq, [1, 2, 3]):
-                continue
+        if not _ok_seq(seq, [1, 2, 3]):
+            continue
+        if family == "alt3" and any(_diff(_run([r] * ROUNDS, g)[-1], out) < 0.05 for r in chain[:2]):
+            continue                          # both rules matter
         if family == "parity3":               # the even/odd split matters in the answer
             p = dict(chain[0].params)
             flat = [Stated("life", (("hood", hood), ("born", p["born"][k]), ("stay", p["stay"][k]), ("c", c)))
@@ -225,10 +195,6 @@ def _nums(xs):
     return ", ".join(str(x) for x in xs)
 
 
-def _table(pairs):
-    return ", ".join(f"{k} → {v}" for k, v in sorted(pairs))
-
-
 def step_text(rule, lang: str) -> str:
     t = T[lang]
     fam = rule.family
@@ -241,13 +207,6 @@ def step_text(rule, lang: str) -> str:
             return t["parity"].format(hood=hood, c=p["c"], born_e=_nums(p["born"][0]), born_o=_nums(p["born"][1]),
                                       stay_e=_nums(p["stay"][0]), stay_o=_nums(p["stay"][1]))
         return t["duel"].format(hood=hood, born=_nums(p["born"]), stay=_nums(p["stay"]), a=p["a"], b=p["b"])
-    if fam == "count":
-        return t["count"].format(table=_table(dict(rule.params)["map"]))
-    if fam == "gravity":
-        d, fixed = rule.params
-        wall = t["wall"].format(f=fixed) if fixed else ""
-        line = t["lines"]["col" if d in ("up", "down") else "row"]
-        return t["gravity"].format(dir=t["dirs"][d], wall=wall, line=line)
     raise ValueError(fam)
 
 

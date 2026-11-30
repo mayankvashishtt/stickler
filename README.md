@@ -169,8 +169,8 @@ because of a wrong grid. That is not a fair result, so it is not on the table; t
   35-45 square grid for 3 rounds. 4 kinds x 10: a Life-like rule on a neighbourhood described in words
   (knight moves, diagonals only, ...) applied 3 times; the same with separate lists for even and odd squares
   (row + column parity); a two-colour version where a new square takes its neighbours' majority colour (ties
-  stated); and slide, then a stated-neighbourhood Life rule, then count neighbours. Each round must change at
-  least 8% of the grid, no grid repeats, and each clause (parity split, tie rule, the slide) changes the
+  stated); and two Life rules on different neighbourhoods taking turns (A, B, A). Each round must change at
+  least 8% of the grid, no grid repeats, and each clause (parity split, tie rule, rule B) changes the
   answer. The same 40 in English and Hindi, numbers as digits. Wording in `stickler/rulelang_templates.py`;
   [`REVIEW.md`](REVIEW.md) lists it for native-speaker review. v1 (1-2 steps, Fable 33/40) was retired; its
   results are in `results/_old_rule_lang/`.

@@ -19,42 +19,11 @@ HOODS_BY_TEXT = {   # written from the English wording, not imported from the en
     "the 2 squares to its left and the 2 squares to its right": [(0, -2), (0, -1), (0, 1), (0, 2)],
     "the 2 squares above it and the 2 squares below it": [(-2, 0), (-1, 0), (1, 0), (2, 0)],
 }
-N4 = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 
 
 def _count(g, y, x, offs):
     h, w = len(g), len(g[0])
     return sum(1 for dy, dx in offs if 0 <= y + dy < h and 0 <= x + dx < w and g[y + dy][x + dx])
-
-
-def _table(text):
-    return {int(a): int(b) for a, b in re.findall(r"(\d+) → (\d+)", text)}
-
-
-def _slide(g, d, wall):
-    rot = {"down": 0, "right": 1, "up": 2, "left": 3}[d]     # turn so the slide is "down", slide, turn back
-    cw = lambda a: tuple(zip(*a[::-1]))
-    ccw = lambda a: tuple(zip(*a))[::-1]
-    a = g
-    for _ in range(rot):
-        a = cw(a)
-    cols = []
-    for col in zip(*a):
-        new, stack = [0] * len(col), []
-        for i, v in enumerate(list(col) + [None]):
-            if v is None or v == wall:
-                for j, u in enumerate(reversed(stack)):          # pack at the bottom of the segment
-                    new[i - 1 - j] = u
-                stack = []
-                if v is not None:
-                    new[i] = v
-            elif v:
-                stack.append(v)
-        cols.append(new)
-    a = tuple(zip(*cols))
-    for _ in range(rot):
-        a = ccw(a)
-    return tuple(tuple(r) for r in a)
 
 
 def _list(text, rx):
@@ -110,12 +79,6 @@ def english_step(text, g):
                     row.append(0)
             out.append(tuple(row))
         return tuple(out)
-    if text.startswith("Coloured squares (not 0) do not change"):
-        tab = _table(text)
-        return tuple(tuple(g[y][x] or tab[_count(g, y, x, N4)] for x in range(w)) for y in range(h))
-    if text.startswith("Every coloured square slides"):
-        m = re.search(r"Squares of colour (\d) never move", text)
-        return _slide(g, re.search(r"slides (\w+) as far", text).group(1), int(m.group(1)) if m else None)
     raise ValueError(text[:40])
 
 
@@ -197,7 +160,7 @@ class RuleLang(unittest.TestCase):
             self.assertFalse(env.step(o.act(""))[3]["solved"], t.id)
 
     def test_shortcuts_fail(self):
-        """Stopping after round 1 or 2 (or skipping the first step) gives a different grid."""
+        """Stopping after round 1 or 2 (or skipping round 1) gives a different grid."""
         from stickler.rulelang import _run
         for t in self.tasks:
             if t.lang == "en":
