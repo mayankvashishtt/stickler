@@ -116,6 +116,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bdtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .bdtabs button{font:600 14px inherit;font-family:inherit;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .bdtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lrow b small.run{display:block;font:600 10px "JetBrains Mono",monospace;color:var(--mute);margin-top:2px}
 </style>
 </head>
 <body>
@@ -155,7 +156,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
   <section id="breakdown" hidden>
     <h2>Language and sector benchmarks</h2>
-    <p class="sub">Pick a benchmark. Every model, same tasks, exact match only. Striped rows are still running.</p>
+    <p class="sub">Pick a benchmark. Every model, same tasks, exact match only. Runs are still going: rows fill in live, and "x of y done" means that model is part way through.</p>
     <div class="bdtabs" id="bdtabs"></div>
     <div class="layers" id="bd"></div>
   </section>
@@ -339,7 +340,7 @@ fetch("breakdown.json").then((r) => r.ok ? r.json() : null).then((B) => {
       rows.sort((a, b) => (b[1] ? b[1].solved / b[1].n : -1) - (a[1] ? a[1].solved / a[1].n : -1));
       return `<div class="layer"><span class="k">${c.title}</span><h3>${g}</h3><p>${c.what}</p>` +
         rows.map(([m, v], i) => v
-          ? `<div class="lrow${i ? "" : " top"}"><span>${m}</span><div class="bar"><i data-w="${100 * v.solved / v.n}"></i></div><b>${v.solved}/${v.n}</b></div>`
+          ? `<div class="lrow${i ? "" : " top"}"><span>${m}</span><div class="bar"><i data-w="${100 * v.solved / v.n}"></i></div><b>${v.solved}/${v.n}${v.n < (c.total || 0) ? `<small class="run">${v.n} of ${c.total} done</small>` : ""}</b></div>`
           : `<div class="lrow add"><span>${m}</span><div class="bar"></div><b>–</b></div>`).join("") + "</div>";
     }).join("");
     setTimeout(() => document.querySelectorAll("#bd .bar i").forEach((i) => i.style.width = i.dataset.w + "%"), 80);
