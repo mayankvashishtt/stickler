@@ -7,8 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from stickler.rulelang import FAMILIES, base_task, rule_text  # noqa: E402
 from stickler.rulelang_templates import LANGS, T  # noqa: E402
 
-ORDER = ["frame", "rule_h", "input_h", "ask", "chain", "life", "hoods", "count", "sizebucket", "gravity", "wall",
-         "dirs", "lines"]
+ORDER = ["frame", "rule_h", "input_h", "ask", "chain", "life", "hoods", "count", "gravity", "wall", "dirs", "lines"]
 WHAT = {"frame": "instructions at the top of every prompt (an example grid block follows it)",
         "rule_h": "heading above the rule", "input_h": "heading above the input grid",
         "ask": "the final question", "chain": "joins two rules as step 1 and step 2 ({a}, {b} are rule texts)",

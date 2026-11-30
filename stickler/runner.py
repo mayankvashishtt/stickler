@@ -164,12 +164,27 @@ def rule_lang_suite():
 
 
 def sectors_suite():
-    """Sectors: a stated rule (plus 1-2 worked examples) applied exactly to a big table, 5 sectors (stickler/sectors.py)."""
+    """Sectors: a HIDDEN rule (5 worked example tables, no rule text) to infer and apply exactly to a 150-300 row
+    table, 5 sectors x 8 (stickler/sectors_hidden.py)."""
+    from .sectors_hidden import sectors_suite as build
+    return build()
+
+
+def sectors_chain_suite():
+    """Sectors, multi-period hidden rule (stickler/sectors_chain.py): 4 example tables, the same rule applied
+    period by period with state carried forward; every period's answer must be right."""
+    from .sectors_chain import sectors_chain_suite as build
+    return build()
+
+
+def sectors_told_suite():
+    """Sectors, told (the control): the rule stated in words, applied to a shuffled 250-400 row table (stickler/sectors.py)."""
     from .sectors import sectors_suite as build
     return build()
 
 
 SUITES = {"steps_curve": steps_curve_suite, "rule_lang": rule_lang_suite, "sectors": sectors_suite,
+          "sectors_told": sectors_told_suite, "sectors_chain": sectors_chain_suite,
           "breadth": breadth_suite, "breadth_hard": breadth_hard_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite,
           "tables": tables_suite}
 

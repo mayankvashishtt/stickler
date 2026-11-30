@@ -9,8 +9,8 @@ drop is about reading the rule, not about the puzzle.
                  moves, 2 along the row, or 2 along the column (the Hard board's rules, but told)
     life_count   2 rules in a row: a Life step (8 neighbours), then colour every empty square by how many
                  of its 4 side neighbours are filled
-    fall_size    2 rules in a row: every square slides one way (one colour may be a fixed wall), then every
-                 shape is recoloured by its size (1, 2, 3, ... and "N or more")
+    hood_count   2 rules in a row: a Life-like rule on a stated neighbourhood (as hoodlife), then colour every
+                 empty square by how many of its 4 side neighbours are filled
     fall_count   2 rules in a row: slide one way, then colour the empty squares by filled side neighbours
 
 The answer is the rule engine's output (stickler/hard.py LocalRule, stickler/families.py gravity, and
@@ -29,7 +29,7 @@ from .grid import Grid, dims, make, objects, to_text
 from .hard import HOODS, LocalRule
 from .rulelang_templates import LANGS, T
 
-FAMILIES = ("hoodlife", "life_count", "fall_size", "fall_count")
+FAMILIES = ("hoodlife", "life_count", "hood_count", "fall_count")
 SEEDS = range(10)
 SIZE = "giant"
 
@@ -97,12 +97,14 @@ def base_task(family: str, seed: int, size: str = SIZE, tries: int = 2000):
     for _ in range(tries):
         h, w = rng.randint(lo, hi), rng.randint(lo, hi)
         c = rng.randint(1, 9)
-        if family == "hoodlife":
+        if family in ("hoodlife", "hood_count"):
             hood = rng.choice(sorted(HOODS))
             top = len(HOODS[hood])
             born = tuple(sorted(rng.sample(range(1, top + 1), rng.randint(1, 2))))
             stay = tuple(sorted(rng.sample(range(0, top + 1), rng.randint(1, 3))))
             chain = [LocalRule("hood", (("born", born), ("stay", stay), ("c", c), ("hood", hood)))]
+            if family == "hood_count":
+                chain.append(_count_rule(rng, {c}))
             g = _rand(rng, h, w, rng.uniform(0.25, 0.45), [c])
         elif family == "life_count":
             born = tuple(sorted(rng.sample(range(1, 9), rng.randint(1, 3))))
@@ -123,9 +125,9 @@ def base_task(family: str, seed: int, size: str = SIZE, tries: int = 2000):
         out = chain[-1].apply(mid) if len(chain) > 1 else mid
         if out == g or _diff(g, out) < 0.15:
             continue
-        if family in ("hoodlife", "life_count") and not 0.1 <= _live(mid) <= 0.65:
+        if family in ("hoodlife", "life_count", "hood_count") and not 0.1 <= _live(mid) <= 0.65:
             continue
-        if family in ("life_count", "fall_count") and len(_empty_counts(mid) - {0}) < 4:
+        if family in ("life_count", "hood_count", "fall_count") and len(_empty_counts(mid) - {0}) < 4:
             continue        # every row of the count table is used
         if family == "fall_size":
             sizes, big = {len(cells) for _, cells in objects(mid)}, chain[1].params[1]

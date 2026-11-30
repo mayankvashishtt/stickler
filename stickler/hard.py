@@ -367,14 +367,38 @@ def curve_base(seed: int, size: str = "xxl", kmax: int = max(CURVE_KS), n_train:
                 break
             traj.append(nxt)
         if ok:
-            return t, traj
+            small = _small_test(t, key, seed)
+            if small:
+                return t, traj, small
     raise RuntimeError(f"no steps-curve base for seed {seed}")
 
 
+SMALL = (12, 16)       # k = 1 and 2 use a smaller test grid (same rule, same examples) so the curve starts high
+
+
+def _small_test(t, key, seed, tries=400):
+    """A 12-16 square test grid for k = 1, 2: same rule and examples; both steps fair and non-trivial."""
+    rng = random.Random(seed * 31337 + 7)
+    rule = t.chain[0]
+    c = dict(rule.params)["c"]
+    for _ in range(tries):
+        g0 = _rand_grid(rng, rng.randint(*SMALL), rng.randint(*SMALL), rng.uniform(0.25, 0.45), c)
+        g1 = rule.apply(g0)
+        g2 = rule.apply(g1)
+        if g1 in (g0, g2) or g2 == g0 or not any(any(r) for r in g2):
+            continue
+        if fair(key, t.train, g0, g1) and fair(key, t.train, g1, g2):
+            return [g0, g1, g2]
+    return None
+
+
 def generate_curve(seed: int, k: int, size: str = "xxl", base=None):
-    """The steps-curve puzzle for one seed at k steps. Ground truth = the rule engine applied k times."""
-    t, traj = base or curve_base(seed, size)
+    """The steps-curve puzzle for one seed at k steps. Ground truth = the rule engine applied k times.
+    k = 1, 2 ask on a smaller (12-16 square) test grid; k >= 3 on the big one. Rule and examples never change."""
+    t, traj, small = base or curve_base(seed, size)
     from copy import copy
     t = copy(t)
-    t.id, t.seed, t.depth, t.steps, t.test_out = f"curve-k{k:02d}-{size}/{seed}", seed, f"k{k:02d}", k, traj[k]
+    path = small if k <= 2 else traj
+    t.test_in = path[0]
+    t.id, t.seed, t.depth, t.steps, t.test_out = f"curve-k{k:02d}-{size}/{seed}", seed, f"k{k:02d}", k, path[k]
     return t

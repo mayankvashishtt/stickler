@@ -29,9 +29,11 @@ class StepsCurve(unittest.TestCase):
         for seed, ts in by_seed.items():
             self.assertEqual(len(ts), len(CURVE_KS))
             for t in ts[1:]:
-                self.assertEqual(t.test_in, ts[0].test_in)
                 self.assertEqual(t.train, ts[0].train)
                 self.assertEqual(str(t.chain[0]), str(ts[0].chain[0]))
+            big = [t for t in ts if t.steps >= 3]
+            self.assertEqual(len({t.test_in for t in big}), 1)
+            self.assertEqual(len({t.test_in for t in ts if t.steps <= 2}), 1)
 
     def test_truth_is_rule_engine_k_times(self):
         for t in self.tasks:
@@ -62,9 +64,12 @@ class StepsCurve(unittest.TestCase):
                 g = step(g, set(p["born"]), set(p["stay"]), p["c"], hoods[p["hood"]])
             self.assertEqual(g, t.test_out, t.id)
 
-    def test_big_grids(self):
+    def test_grid_sizes(self):
         for t in self.tasks:
-            self.assertGreaterEqual(min(len(t.test_in), len(t.test_in[0])), 30, t.id)
+            if t.steps >= 3:
+                self.assertGreaterEqual(min(len(t.test_in), len(t.test_in[0])), 30, t.id)
+            else:
+                self.assertLessEqual(max(len(t.test_in), len(t.test_in[0])), 16, t.id)
 
     def test_oracle_solves_copy_fails(self):
         for t in self.tasks:
@@ -77,11 +82,13 @@ class StepsCurve(unittest.TestCase):
 
     def test_no_cycles_and_fair_every_step(self):
         for s in range(8):
-            t, traj = curve_base(s)
+            t, traj, small = curve_base(s)
             self.assertEqual(len(set(traj)), len(traj), f"seed {s} repeats a grid")
             key = "hood:" + dict(t.chain[0].params)["hood"]
             for i in range(1, len(traj) - 1):
                 self.assertTrue(fair(key, t.train, traj[i], traj[i + 1]), (s, i))
+            for i in range(2):
+                self.assertTrue(fair(key, t.train, small[i], small[i + 1]), (s, "small", i))
 
     def test_prompt_mentions_k(self):
         t = generate_curve(0, 8)

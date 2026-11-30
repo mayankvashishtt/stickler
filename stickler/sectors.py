@@ -770,6 +770,12 @@ You cannot run code. Reason it out. Every row must be right."""
 
 
 def prompt(task: SectorTask) -> str:
+    if getattr(task, "chained", False):
+        from .sectors_chain import prompt as chain_prompt
+        return chain_prompt(task)
+    if getattr(task, "hidden", False):
+        from .sectors_hidden import prompt as hidden_prompt
+        return hidden_prompt(task)
     s = SECTORS[task.depth]
     head = [task.cols[0]] + task.out_cols
     parts = [INTRO, "", "## Rule", "", task.text, "",
