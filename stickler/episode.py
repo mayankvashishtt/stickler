@@ -51,6 +51,8 @@ def prompt(task: Task) -> str:
                   f"Exactly {n} square{'s are' if n > 1 else ' is'} wrong. Find {'them' if n > 1 else 'it'} "
                   "and give the fully corrected output grid."]
     else:
+        if getattr(task, "note", None):
+            parts += [task.note, ""]
         parts += ["What is the output grid?"]
     return "\n".join(parts)
 

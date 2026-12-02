@@ -1,0 +1,124 @@
+{"key": "GPT-6.2-Astra|d2m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used only edge-sharing neighbors, so it omitted the diagonal squares needed to complete the colour 2 surround."}
+{"key": "GPT-6.2-Astra|life-m/1", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used a threshold of at least 5 for every cell, but birth requires exactly 5 live neighbours and survival requires 5, 6, or 8."}
+{"key": "GPT-6.2-Astra|d3m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed that the two outer zeros stayed 0 instead of using the colour-8 box rule."}
+{"key": "GPT-6.2-Astra|count-l/3", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver used the correct side-neighbour counts and colour mapping but misapplied the rule to one square."}
+{"key": "GPT-6.2-Astra|life-l/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted 8 live neighbours from both the birth and survival conditions."}
+{"key": "GPT-6.2-Astra|life-xl/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted 7 from both the birth and survival counts."}
+{"key": "Fable 5.2|d3m/17", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed that the frame follows each object\u2019s bounding box and mirrored the grid first instead of last."}
+{"key": "Fable 5.2|d3m/15", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed an extra step that fills gaps beneath the widest band with 8s."}
+{"key": "Fable 5.2|life-m/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used B3/S23, while the true rule is B25/S2367."}
+{"key": "Fable 5.2|life-m/2", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver ruled out births, but the true rule creates a live cell when an empty cell has exactly 7 live neighbours."}
+{"key": "Fable 5.2|sizecolor-m/2", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver assigned colour 9 to five-cell shapes, but the true rule assigns them colour 3."}
+{"key": "Fable 5.2|life-l/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 7 or 8 live neighbours and survival at 5 or 6 live neighbours."}
+{"key": "Fable 5.2|life-l/4", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used birth counts of 3, 5, and 7, while the true birth counts are 3, 5, and 8."}
+{"key": "Fable 5.2|life-l/7", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival for live cells with exactly 6 or 7 live neighbours."}
+{"key": "Fable 5.2|life-l/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used birth at 3 and survival at 2 or 3, while the true rule uses birth at 2, 6, or 8 and survival at 0, 1, 4, or 8."}
+{"key": "Fable 5.2|life-xl/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 5 or 7 live neighbours and survival at 4 or 7 live neighbours."}
+{"key": "Fable 5.2|life-xl/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted both birth and survival with exactly six live neighbours."}
+{"key": "Fable 5.2|life-xl/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver killed every live cell, but live cells with exactly 6 or 8 live neighbours should survive."}
+{"key": "Fable 5.2|life-xl/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used B3/S23, while the true rule is B356/S127."}
+{"key": "Fable 5.2|life-xl/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver allowed births only with 3 live neighbours, omitting births with 6 or 8."}
+{"key": "Opus 5.5|d2m/16", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver skipped the left-right symmetry step before scaling the grid by 3."}
+{"key": "Opus 5.5|d2m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver checked only orthogonal neighbours, but the colour-2 surround also includes diagonal neighbours."}
+{"key": "Opus 5.5|life-m/2", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival with 6 live neighbours and birth with 7 live neighbours."}
+{"key": "Opus 5.5|life-m/1", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used a threshold of 5 for every cell, while empty cells are born only at 5 neighbours and live cells survive only at 5, 6, or 8."}
+{"key": "Opus 5.5|life-l/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted 8 live neighbours from both the birth and survival counts."}
+{"key": "Opus 5.5|life-l/3", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver lets a live cell with 8 live neighbours survive, but the true rule makes it die."}
+{"key": "Opus 5.5|life-m/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver allowed birth only with 2 live neighbours, while the true rule allows birth with either 2 or 5."}
+{"key": "Opus 5.5|count-l/1", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe rule matches exactly, so the four errors came from applying it."}
+{"key": "Opus 5.5|life-l/7", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used only 2 neighbours for both births and survival, missing births at 4 and survival at 0, 6, or 7."}
+{"key": "Opus 5.5|life-l/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth with 7 live neighbours and survival with 0 live neighbours."}
+{"key": "Opus 5.5|life-l/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver allowed birth only at 4 live neighbours, omitting 7 and 8."}
+{"key": "Opus 5.5|life-l/4", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed births at 3, 5, and 7 live neighbours, while the true birth counts are 3, 5, and 8."}
+{"key": "Opus 5.5|life-l/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth at 7 live neighbours and survival at 5 or 6 live neighbours."}
+{"key": "Opus 5.5|life-l/13", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver explicitly guessed that an empty cell with six live neighbours stays empty, even though that guess matches the true rule."}
+{"key": "Opus 5.5|life-xl/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver missed both births and survival at exactly six live neighbours."}
+{"key": "Opus 5.5|life-l/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 6 and 8 live neighbours and survival at 8 live neighbours."}
+{"key": "Opus 5.5|life-xl/6", "label": "WRONG_RULE", "why": "WRONG_RULE\nAn isolated live cell survives under the true rule, but the solver clears it because its self-inclusive count is 1."}
+{"key": "Opus 5.5|life-xl/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used B25/S4, omitting birth at 7 live neighbours and survival at 0 or 7."}
+{"key": "Opus 5.5|life-xl/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used birth on 3 and survival on 2 or 3, while the true rule uses birth on 3, 5, or 6 and survival on 1, 2, or 7."}
+{"key": "Opus 5.5|life-xl/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival for live cells with exactly zero live neighbours."}
+{"key": "Opus 5.5|life-xl/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver cleared every live cell, but live cells with exactly 6 or 8 live neighbours should survive."}
+{"key": "Opus 5.5|life-xl/7", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival with exactly 8 live neighbours."}
+{"key": "Opus 5.5|life-xl/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used odd neighbour counts for all cells, while the true rule uses 3, 6, or 8 for birth and 1 or 4 for survival."}
+{"key": "GPT-6.2-Sol|d2m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used only side adjacency, omitting the diagonal neighbors needed to surround each object with colour 2."}
+{"key": "GPT-6.2-Sol|d2l/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver mirrored the grid before swapping colours, reversing the specified order."}
+{"key": "GPT-6.2-Sol|d3l/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used a column-fill rule with a two-dot exception, omitting upward gravity and the one-row wraparound shift before the upward rays."}
+{"key": "GPT-6.2-Sol|life-l/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nIt misses births with 8 live neighbours and survival with 4 or 8 live neighbours."}
+{"key": "GPT-6.2-Sol|sizecolor-l/0", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver stated the correct size-to-colour mapping but misapplied it on two squares."}
+{"key": "GPT-6.2-Sol|sizecolor-l/1", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe stated colours match the true rule for every shape size from 1 through 6."}
+{"key": "GPT-6.2-Sol|sizecolor-m/1", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nAll six size-to-colour mappings match, so the two errors occurred when applying the rule."}
+{"key": "GPT-6.2-Sol|sizecolor-l/2", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nAll six size-to-colour mappings match, so the error was in applying the rule."}
+{"key": "GPT-6.2-Sol|life-l/6", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth with exactly seven live neighbours."}
+{"key": "GPT-6.2-Sol|life-l/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth for an empty cell with eight live neighbours."}
+{"key": "GPT-6.2-Sol|life-l/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 6 or 8 live neighbours and survival at 4 or 8 live neighbours."}
+{"key": "GPT-6.2-Sol|life-l/13", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe stated rule matches exactly, so the two errors came from applying it."}
+{"key": "GPT-6.2-Sol|life-xl/6", "label": "WRONG_RULE", "why": "WRONG_RULE\nCounting the cell itself, the solver allowed birth only at 2 live neighbours and survival only at 1, missing birth at 6 and survival at 0, 4, or 5."}
+{"key": "GPT-6.2-Sol|life-xl/4", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted the birth of an empty cell with exactly eight live neighbours."}
+{"key": "GPT-6.2-Sol|life-xl/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted the case where a live cell survives with 7 live neighbours."}
+{"key": "GPT-6.2-Sol|life-xl/7", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth at 5 live neighbours and survival at 8 live neighbours."}
+{"key": "GPT-6.2-Sol|life-xl/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival for live cells with exactly six live neighbours."}
+{"key": "GPT-6.2-Sol|life-xl/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted the survival case for a live cell with exactly seven live neighbours."}
+{"key": "GPT-6.2-Sol|life-xl/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival with exactly eight live neighbours."}
+{"key": "GPT-6.2-Sol|life-xl/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth with exactly eight live neighbours."}
+{"key": "Sonnet 5.5|d2m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used a rectangle-size test for hollowing, while the true rule inverts foreground and background and then surrounds objects with colour 2."}
+{"key": "Sonnet 5.5|d3m/16", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver skipped the left-right mirror and removed single cells instead of recolouring them to 3 and letting them fall."}
+{"key": "Sonnet 5.5|d3l/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver specified a one-column left shift but omitted wrap-around at the left edge."}
+{"key": "Sonnet 5.5|d3m/17", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver mirrored first and applied a bounding-box border, while the true rule fills holes with 8, surrounds objects with 9, and mirrors last."}
+{"key": "Sonnet 5.5|d3m/15", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed the 8 placement for each connected cluster, while the true rule draws an 8 box around each object."}
+{"key": "Sonnet 5.5|d3l/13", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver moved a 7-box and a row of 1s to the bottom, while the true rule joins matching cells with 4, sends rays left from every cell, then applies gravity."}
+{"key": "Sonnet 5.5|d3l/17", "label": "WRONG_RULE", "why": "WRONG_RULE\nIt filtered by colour first and slid the kept shapes left, while the true rule moves everything right, mirrors the grid left-right, and filters by colour last."}
+{"key": "Sonnet 5.5|d3l/16", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver placed each line one row above the other pair\u2019s original row instead of mirroring the grid top to bottom."}
+{"key": "Sonnet 5.5|d3l/14", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed four-cell patterns from column pairs instead of tiling with mirrored copies, shifting by two columns with wraparound, and coloring by object size."}
+{"key": "Sonnet 5.5|life-m/2", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth at 7 live neighbours and survival at 6 live neighbours."}
+{"key": "Sonnet 5.5|life-m/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 5 live neighbours and survival at 6 or 7 live neighbours."}
+{"key": "Sonnet 5.5|life-l/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth with 8 live neighbours and survival with 4 or 8 live neighbours."}
+{"key": "Sonnet 5.5|count-m/0", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver used the correct four side-neighbours and colour mapping but misapplied the rule to nine cells."}
+{"key": "Sonnet 5.5|life-l/1", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth at 5 live neighbours and survival at 4 or 7 live neighbours."}
+{"key": "Sonnet 5.5|count-m/1", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe stated rule matches exactly, so the two errors came from applying it."}
+{"key": "Sonnet 5.5|life-l/3", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver allowed birth with 6 live neighbours and survival with 8, both forbidden by the true rule."}
+{"key": "Sonnet 5.5|count-m/2", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver used the correct side-neighbour count and colour mapping but misapplied it to one cell."}
+{"key": "Sonnet 5.5|count-m/3", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver used the correct neighbourhood and colour mapping but misapplied the rule to four cells."}
+{"key": "Sonnet 5.5|count-l/1", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver used the correct side-neighbour counts and colour mapping but misapplied the rule to nine cells."}
+{"key": "Sonnet 5.5|count-l/3", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP  \nThe solver used the correct neighbourhood and colour mapping but misapplied the rule to eight cells."}
+{"key": "Sonnet 5.5|count-l/2", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver stated the correct rule and colour mapping but misapplied it to nine cells."}
+{"key": "Sonnet 5.5|life-m/3", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe stated rule matches the true rule exactly, but the solver explicitly said it was unsure and guessed."}
+{"key": "Sonnet 5.5|life-l/6", "label": "NO_RULE_STATED", "why": "NO_RULE_STATED\nThe solver rejected Conway\u2019s Life and echoed the input as a placeholder without choosing a rule."}
+{"key": "Sonnet 5.5|life-l/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed by copying the input unchanged instead of applying the birth and survival rules."}
+{"key": "Sonnet 5.5|life-l/4", "label": "WRONG_RULE", "why": "WRONG_RULE\nConway\u2019s Life uses B3/S23, while the true rule uses B358/S4567."}
+{"key": "Sonnet 5.5|life-l/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births with 7 live neighbours and survival with 0, 5, or 7 live neighbours."}
+{"key": "Sonnet 5.5|life-l/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used B3/S23, while the true rule is B478/S2356."}
+{"key": "Sonnet 5.5|life-l/7", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth with 4 live neighbours and survival with 6 or 7 live neighbours."}
+{"key": "Sonnet 5.5|life-l/13", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver copied the input unchanged instead of applying the birth and survival rules."}
+{"key": "Sonnet 5.5|life-xl/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed a two-row downward shift with wraparound, while the true rule updates each cell using its live-neighbour count."}
+{"key": "Sonnet 5.5|life-l/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used sequential row updates and odd parity, while the true rule updates all cells simultaneously using distinct birth and survival counts."}
+{"key": "Sonnet 5.5|life-l/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival for live cells with exactly 5 live neighbours."}
+{"key": "Sonnet 5.5|life-l/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 6 or 8 live neighbours and survival at 8 live neighbours."}
+{"key": "Sonnet 5.5|life-xl/7", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver copied the input unchanged instead of applying the automaton update."}
+{"key": "Sonnet 5.5|life-xl/9", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed by copying the input unchanged, skipping the automaton update."}
+{"key": "Sonnet 5.5|life-xl/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed by copying the input unchanged, skipping the automaton update."}
+{"key": "Sonnet 5.5|life-xl/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted both birth and survival at exactly six live neighbours."}
+{"key": "Sonnet 5.5|life-xl/4", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted birth at 8 neighbours and allowed survival at 7 or 8, while the true rule allows survival only at 5 or 6."}
+{"key": "Sonnet 5.5|life-xl/11", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver killed every live cell, but the true rule preserves live cells with exactly 6 or 8 live neighbours."}
+{"key": "Sonnet 5.5|life-xl/6", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver copied the input unchanged as a guess instead of applying the birth and survival rules."}
+{"key": "Sonnet 5.5|life-xl/12", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver allowed births only at 3 live neighbours, omitting 6 and 8."}
+{"key": "Haiku 5.5|d2m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver recoloured every 8 as 2 and every 0 as 8, omitting the step that surrounds objects with 2 after inversion."}
+{"key": "Haiku 5.5|d3m/16", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver kept objects in place and recoloured them by input colour, omitting the mirror, size-based recolouring, and fall."}
+{"key": "Haiku 5.5|d3m/15", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed the positions instead of moving everything right and drew one colour-8 box around the group instead of one per object."}
+{"key": "Haiku 5.5|d3l/13", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed a rectangle and left the 1s on their input row, missing the final step where everything falls down."}
+{"key": "Haiku 5.5|d3m/10", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver replaced every 0 with 8, while the true rule draws a colour-8 box around each object."}
+{"key": "Haiku 5.5|d3l/14", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver explicitly guessed with a placeholder after interpreting the doubled dimensions as per-cell upscaling."}
+{"key": "Haiku 5.5|d3l/17", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver filtered first and pushed the survivors left, while the true rule moves all cells right, mirrors the grid left-right, and filters last."}
+{"key": "Haiku 5.5|life-m/0", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed by copying the input unchanged, skipping the required automaton step."}
+{"key": "Haiku 5.5|life-m/2", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 7 live neighbours and survival at 6 live neighbours."}
+{"key": "Haiku 5.5|life-l/1", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver guessed by copying the input unchanged instead of applying the B35/S0147 update."}
+{"key": "Haiku 5.5|count-m/1", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver says to triple the neighbour count, which contradicts the correct colours it lists for counts 2, 3, and 4."}
+{"key": "Haiku 5.5|life-l/2", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted the birth of an empty cell with exactly 8 live neighbours."}
+{"key": "Haiku 5.5|life-l/3", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver kept only isolated 5s, omitting survival with 5, 6, or 7 live neighbours and birth with 7 or 8."}
+{"key": "Haiku 5.5|count-l/1", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP\nThe solver used the correct neighbourhood and colour mapping but misapplied the rule to three cells."}
+{"key": "Haiku 5.5|count-l/2", "label": "RIGHT_RULE_SLIP", "why": "RIGHT_RULE_SLIP  \nThe solver used the correct neighbourhood and colour mapping but misapplied the rule to six cells."}
+{"key": "Haiku 5.5|life-xl/8", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted both birth and survival for cells with exactly six live neighbours."}
+{"key": "Haiku 5.5|life-xl/5", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted births at 5 or 7 live neighbours and survival at 4 or 7 live neighbours."}
+{"key": "Haiku 5.5|life-l/13", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver used B3/S23, while the true rule is B35/S0345."}
+{"key": "Haiku 5.5|life-xl/13", "label": "WRONG_RULE", "why": "WRONG_RULE\nThe solver omitted survival with exactly 7 live neighbours and birth with exactly 8 live neighbours."}
+{"key": "Haiku 5.5|life-xl/4", "label": "WRONG_RULE", "why": "WRONG_RULE\nIt omitted births at 8 neighbours and allowed survival at 7 or 8 neighbours."}

@@ -119,6 +119,17 @@ def trap_suite(n=12):
     return [generate_trap(s, "m") for s in range(n)]
 
 
+def trap2_suite(n=48, n_ctl=24):
+    """Trap v2: 48 trap puzzles (seeds 0-11 are the original 12, unchanged) plus three control arms:
+    far (48, an unfamiliar Life rule of the same shape, 3+ numbers from Conway), conway (24, the rule IS
+    Conway's) and traphint (24, trap seeds 0-23 with one sentence saying the rule may not be a known one)."""
+    from .hard import generate_trap, generate_trap_control, generate_trap_hint
+    return ([generate_trap(s, "m") for s in range(n)]
+            + [generate_trap_control(s, "far", "m") for s in range(n)]
+            + [generate_trap_control(s, "conway", "m") for s in range(n_ctl)]
+            + [generate_trap_hint(s, "m") for s in range(n_ctl)])
+
+
 def tables_suite():
     """Tables level: the same test on tables of numbers (see stickler/tables.py)."""
     from .tables import tables_suite as build
@@ -185,7 +196,7 @@ def sectors_told_suite():
 
 SUITES = {"steps_curve": steps_curve_suite, "rule_lang": rule_lang_suite, "sectors": sectors_suite,
           "sectors_told": sectors_told_suite, "sectors_chain": sectors_chain_suite,
-          "breadth": breadth_suite, "breadth_hard": breadth_hard_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite,
+          "breadth": breadth_suite, "breadth_hard": breadth_hard_suite, "hardboard": hardboard_suite, "steps": steps_suite, "fix": fix_suite, "marathon": marathon_suite, "trap": trap_suite, "trap2": trap2_suite,
           "tables": tables_suite}
 
 

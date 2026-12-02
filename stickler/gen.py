@@ -36,6 +36,7 @@ class Task:
     steps: int = 1                 # "many steps" layer: apply the rule this many times to the test
     given: Optional[Grid] = None   # "fix the slip" layer: a near-miss answer to correct
     given_wrong: int = 0           # how many squares of `given` are wrong (told to the model)
+    note: Optional[str] = None     # extra sentence shown after the test input (trap2 hint arm)
 
     def rule(self) -> str:
         r = " -> ".join(p.describe() for p in self.chain)

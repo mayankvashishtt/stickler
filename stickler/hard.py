@@ -323,6 +323,62 @@ def generate_trap(seed: int, size: str = "m", n_train: int = 4, min_evidence: in
     raise RuntimeError(f"no trap task for seed {seed}")
 
 
+TRAP_FLIPS = [("born", 2), ("born", 4), ("born", 6), ("stay", 1), ("stay", 4), ("stay", 2), ("stay", 3)]
+TRAP_HINT = ("Note: the rule may be different from any rule you already know, even if it looks familiar. "
+             "Go only by the examples.")
+
+
+def conway_distance(born, stay) -> int:
+    """How many numbers differ from Conway's B3/S23."""
+    return len(set(born) ^ set(CONWAY[0])) + len(set(stay) ^ set(CONWAY[1]))
+
+
+def generate_trap_control(seed: int, arm: str, size: str = "m", n_train: int = 4, min_live: float = 0.10):
+    """Controls for the trap suite, same grid sizes and densities as generate_trap.
+
+    arm "conway": the rule IS Conway's B3/S23 (can the model execute the famous rule at this size?).
+    arm "far": a Life rule with the same number of born and stay values as a trap rule, but at least
+    3 numbers away from Conway (is a one-off rule harder than an unfamiliar rule of the same shape?).
+    The test output must keep at least `min_live` of its squares lit, so the control is not trivially empty.
+    """
+    from .gen import SIZES, Task
+    assert arm in ("conway", "far")
+    rng = random.Random(seed * 6151 + 424243 + sum(map(ord, arm + size)))
+    lo, hi = SIZES[size]
+    for _ in range(20000):
+        colour = rng.randint(1, 9)
+        if arm == "conway":
+            born, stay = CONWAY
+        else:
+            b, s = set(CONWAY[0]), set(CONWAY[1])
+            which, n = rng.choice(TRAP_FLIPS)             # copy the shape (set sizes) of a trap rule
+            (b if which == "born" else s).symmetric_difference_update({n})
+            born = tuple(sorted(rng.sample(range(1, 9), len(b))))
+            stay = tuple(sorted(rng.sample(range(0, 9), len(s))))
+            if conway_distance(born, stay) < 3:
+                continue
+        rule = LocalRule("life", (("born", tuple(born)), ("stay", tuple(stay)), ("c", colour)))
+        grids = [_rand_grid(rng, rng.randint(lo, hi), rng.randint(lo, hi), rng.uniform(0.3, 0.45), colour)
+                 for _ in range(n_train + 1)]
+        outs = [rule.apply(g) for g in grids]
+        train = list(zip(grids[:-1], outs[:-1]))
+        if any(x == y for x, y in train) or not fair("life", train, grids[-1], outs[-1]):
+            continue
+        h, w = dims(grids[-1])
+        if sum(1 for r in outs[-1] for v in r if v) / (h * w) < min_live:
+            continue
+        return Task(id=f"{arm}-{size}/{seed}", seed=seed, depth=arm, size=size, chain=[rule],
+                    train=train, test_in=grids[-1], test_out=outs[-1], effective_depth=0)
+    raise RuntimeError(f"no {arm} control task for seed {seed}")
+
+
+def generate_trap_hint(seed: int, size: str = "m"):
+    """The same trap puzzle, plus one sentence telling the model not to rely on a rule it knows."""
+    t = generate_trap(seed, size)
+    t.id, t.depth, t.note = f"traphint-{size}/{seed}", "traphint", TRAP_HINT
+    return t
+
+
 CURVE_KS = (1, 2, 3, 5, 8, 12)
 
 
