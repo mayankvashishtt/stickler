@@ -8,7 +8,7 @@ paper "Close but Wrong: Near-Miss Answers Hide Wrong Rules in Frontier Language 
 - **Why was it made?** To tell apart two ways a model can fail a reasoning puzzle: finding the wrong rule, or
   finding the right rule and slipping while applying it. Fixed public test sets can leak into training data, so
   the puzzles are generated fresh from seeds.
-- **Who made it?** Mayank Vashishtt, independent researcher. No external funding.
+- **Who made it?** Mayank Vashisht, independent researcher. No external funding.
 
 ## Composition
 
