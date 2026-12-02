@@ -3,7 +3,7 @@
 99 failures in the Life, count-neighbours and colour-by-size families. A model's stated rule (as extracted by GPT-6.2-Astra) was applied with code to the test input.
 
 - Extracted and applied: 90; unclear: 9; not yet run: 0
-- Stated rule gives the TRUE answer on this test (the rule difference does not matter, so the failure is a slip): 31. By agreed label: {'RIGHT_RULE_SLIP': 15, 'WRONG_RULE': 13, 'disagree': 3}
+- Stated rule gives the TRUE answer on this test (the rule difference does not matter, so the failure is a slip): 31. By agreed label: {'RIGHT_RULE_SLIP': 15, 'WRONG_RULE': 15, 'disagree': 1}
 - Stated rule gives a WRONG answer on this test: 59. By agreed label: {'WRONG_RULE': 59}
   - its output equals the model's grid exactly: 39
   - it explains at least half of the model's wrong squares: 54
@@ -37,11 +37,11 @@
 | GPT-6.2-Sol|life-xl/11 | WRONG_RULE | True | False | 0/5 |
 | GPT-6.2-Sol|life-xl/12 | WRONG_RULE | True | False | 0/2 |
 | GPT-6.2-Sol|life-xl/4 | WRONG_RULE | True | False | 0/1 |
-| GPT-6.2-Sol|life-xl/5 | disagree | True | False | 0/10 |
+| GPT-6.2-Sol|life-xl/5 | WRONG_RULE | True | False | 0/10 |
 | GPT-6.2-Sol|life-xl/6 | WRONG_RULE | False | False | 33/38 |
 | GPT-6.2-Sol|life-xl/7 | WRONG_RULE | False | False | 51/54 |
 | GPT-6.2-Sol|life-xl/8 | WRONG_RULE | False | False | 1/2 |
-| GPT-6.2-Sol|life-xl/9 | disagree | True | False | 0/6 |
+| GPT-6.2-Sol|life-xl/9 | WRONG_RULE | True | False | 0/6 |
 | GPT-6.2-Sol|sizecolor-l/0 | RIGHT_RULE_SLIP | True | False | 0/2 |
 | GPT-6.2-Sol|sizecolor-l/1 | RIGHT_RULE_SLIP | unclear: could not apply: invalid literal for int() with base 10: '4+ | | |
 | GPT-6.2-Sol|sizecolor-l/2 | RIGHT_RULE_SLIP | True | False | 0/26 |
